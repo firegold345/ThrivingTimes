@@ -1,91 +1,83 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Firegod Puzzling</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="icon" type="image/png" href="./favicon.png">
-</head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thriving Year</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="新年.png">
+
 <body>
-    <div class="layout">
-        <aside class="sidebar">
-            <h1>目录</h1>
-            <nav aria-label="PDF 文档目录">
-                <ul id="document-list"></ul>
-            </nav>
-        </aside>
 
-        <main class="content">
-            <header class="toolbar">
-                <h2 id="document-title" aria-live="polite">请选择文档</h2>
-                <a id="open-pdf" target="_blank" rel="noopener" hidden>新窗口打开 PDF ↗</a>
-            </header>
-            <div class="pdf-container">
-                <iframe id="pdf-viewer" title="PDF 文档预览" hidden></iframe>
-            </div>
-        </main>
+  <nav class="site-nav" aria-label="主导航">
+    <div class="nav-inner">
+      <a class="nav-logo" href="index.html">
+        <span class="logo-text">Thriving Times</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Puzzle Hunts</a></li>
+        <li><a href="other.html" class="active">Something else</a></li>
+      </ul>
     </div>
+  </nav>
 
-   
-<script src="documents.js"></script>
-<script>
-    const list = document.getElementById("document-list");
-    const viewer = document.getElementById("pdf-viewer");
-    const title = document.getElementById("document-title");
-    const openLink = document.getElementById("open-pdf");
-    const PDF_DIRECTORY = "pdfs/";
 
-    function showPDF(doc, button) {
-        // 获取实际 PDF 文件路径
-        const pdfURL = PDF_DIRECTORY + encodeURIComponent(doc.filename);
+<main class="page-bg">
 
-        // 加载 PDF，按页面宽度显示
-        viewer.src = pdfURL + "#view=FitH";
-        viewer.title = doc.title + " - PDF 预览";
-        viewer.hidden = false;
 
-        // 显示自定义标题
-        title.textContent = doc.title;
+<section class="article-list">
+  <div class="article-grid">
 
-        // 新窗口打开实际 PDF 文件
-        openLink.href = pdfURL;
-        openLink.hidden = false;
+    <article class="article-card">
+      <a href="puzzle/TR.html" class="cover-link">
+        <img src="pic/thrivingyear.jpg" alt="文章封面一">
+      </a>
 
-        // 更新当前选中的目录项
-        list.querySelectorAll(".document-button").forEach(item => {
-            item.classList.remove("active");
-            item.removeAttribute("aria-current");
-        });
+      <a href="puzzle/TR.html" class="article-intro">
+        <p class="article-title">Thriving Year 3 wrap up</p>
+      </a>
+    </article>
 
-        button.classList.add("active");
-        button.setAttribute("aria-current", "true");
-    }
+    <!-- 文章 2 -->
+    <article class="article-card">
+      <a href="puzzle/PKU3.html" class="cover-link">
+        <img src="pic/驭蝶.png" alt="文章封面二">
+      </a>
 
-    // 根据配置生成目录
-    PDF_DOCUMENTS.forEach(doc => {
-        const li = document.createElement("li");
-        const button = document.createElement("button");
+      <a href="puzzle/PKU3.html" class="article-intro">
+        <h2 class="article-title">Six Days Stayed in P&KU3(II)</h2>
+      </a>
+    </article>
 
-        button.type = "button";
-        button.className = "document-button";
-        button.textContent = doc.title;
+    <!-- 文章 3 -->
+    <article class="article-card">
+      <a href="puzzle/ECPH.html" class="cover-link">
+        <img src="pic/ECPH.png" alt="文章封面三">
+      </a>
 
-        button.addEventListener("click", () => showPDF(doc, button));
+      <a href="puzzle/ECPH.html" class="article-intro">
+        <h2 class="article-title">FU XI is Useless for ECPH</h2>
+      </a>
+    </article>
 
-        li.appendChild(button);
-        list.appendChild(li);
-    });
+     <!-- 文章 4 -->
+    <article class="article-card">
+      <a href="puzzle/GPH26.html" class="cover-link">
+        <img src="pic/GPH.png" alt="文章封面三">
+      </a>
 
-    // 默认打开第一份文档
-    const firstButton = list.querySelector(".document-button");
+      <a href="puzzle/GPH26.html" class="article-intro">
+        <h2 class="article-title">Two Puzzles I Remember from GPH26</h2>
+      </a>
+    </article>
 
-    if (firstButton) {
-        showPDF(PDF_DOCUMENTS[0], firstButton);
-    } else {
-        title.textContent = "暂无 PDF 文档";
-    }
-</script>
+
+  </div>
+</section>
+  </main>
+
+
 
 </body>
 </html>
