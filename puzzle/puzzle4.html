@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高中语文 - Thriving Year</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <!-- 紫色导航条 -->
+  <nav class="site-nav" aria-label="主导航">
+    <div class="nav-inner">
+      <a class="nav-logo" href="../index.html">
+        <span class="logo-text">Thriving Times</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html" class="active">Puzzle Hunts</a></li>
+          <li><a href="../other.html" class="active">Something else</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 平铺背景区 -->
+  <main class="page-bg">
+    <article class="puzzle-detail-box">
+
+      <!-- 标题 + 作者 -->
+      <header class="puzzle-detail-header">
+        <h1 class="puzzle-detail-title">高中语文</h1>
+         <p class="puzzle-detail-meta">清尘</p>
+      </header>
+
+      <!-- 正文 -->
+      <div class="puzzle-detail-content">
+        <p>高中，一个你无法预测的地方，即使你完全掌握了小学和初中的知识，也不代表都会用到他们。就比如这个来自galactic的奇怪的填字游戏，还好你从老师那获得了点道具！</p>
+
+        <!-- ===== 盘面 ===== -->
+        <div class="grid-wrap">
+          <div class="puzzle-grid" id="puzzleGrid" role="group" aria-label="填字盘面，7 行 8 列"></div>
+        </div>
+        <!-- ===== 盘面结束 ===== -->
+
+        <h2>道具栏：</h2>
+        <ul>
+          <li>变声器 * 3 （使一个格子的字可以视为两个不同的字，并且他们同音）例/栗</li>
+          <li>伪装衣 * 2 （使一个格子的字可以视为两个不同的字，并且他们只相差一个部首）例/列</li>
+          <li>墨水瓶 * 1 （可以涂黑一个格子）</li>
+          <li>反射镜 * 1 （使一个clue的答案可以从右到左或者从下到上填入格子）</li>
+        </ul>
+
+        <h2>CLUES</h2>
+        <ul>
+          <li>本题答案</li>
+          <li>车厘子的车车唱给那些不敢向前的人的歌</li>
+          <li>东方红一号</li>
+          <li>对打工人的祝福</li>
+          <li>范茹唱给那些高中即将毕业的人们的歌</li>
+          <li>华语乐坛的经典专辑，你在高中语文课上经常会见到</li>
+          <li>看重精神意义、自我实现与长远价值，不单纯受制于现实利益或物质回报的人</li>
+          <li>面积非常大的发型</li>
+          <li>认识人的手段有点暴力</li>
+          <li>玩家将扮演几位神秘角色，在四个平行世界里展开冒险，一步步解开这个世界的谜题</li>
+          <li>一念失真常，______</li>
+          <li>有了它一晚都不会流泪</li>
+          <li>字面意思：这个上去了，那个就跟着上去了</li>
+        </ul>
+
+        <p>（？） -&gt; (9 5)</p>
+
+        <!-- ===== 答案提交验证 ===== -->
+        <div>
+          <div class="answer-row">
+            <input
+              id="answerInput"
+              class="answer-input"
+              type="text"
+              placeholder="answer"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button type="button" class="grid-btn" id="submitAnswer">Submit</button>
+          </div>
+          <p class="answer-feedback" id="answerFeedback" role="status" aria-live="polite"></p>
+        </div>
+        <!-- ===== 验证结束 ===== -->
+      </div>
+
+    </article>
+  </main>
+
+<script>
+  /* 盘面布局：每行 8 个字符，"." = 可填写白格，"#" = 黑格 */
+  const LAYOUT = [
+    "....##.#",
+    ".##.....",
+    "....##.#",
+    "#.#....#",
+    "#.##....",
+    "#....##.",
+    "####...."
+  ];
+
+  const grid = document.getElementById('puzzleGrid');
+  const inputs = [];
+
+  LAYOUT.forEach((rowStr, r) => {
+    for (let c = 0; c < rowStr.length; c++) {
+      const ch = rowStr[c];
+      const cell = document.createElement('div');
+
+      if (ch === '#') {
+        cell.className = 'cell black';
+        cell.setAttribute('aria-hidden', 'true');
+      } else {
+        cell.className = 'cell open';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.setAttribute('aria-label', `第 ${r + 1} 行 第 ${c + 1} 列`);
+        input.dataset.composing = '0';
+
+        cell.appendChild(input);
+        inputs.push(input);
+      }
+
+      grid.appendChild(cell);
+    }
+  });
+
+  /* 每格只保留一个字（中文） */
+  function clampCell(input) {
+    const v = input.value.replace(/\s+/g, '');
+    input.value = v.length > 1 ? v.slice(-1) : v;
+  }
+
+  grid.addEventListener('compositionstart', (e) => {
+    if (e.target instanceof HTMLInputElement) {
+      e.target.dataset.composing = '1';
+    }
+  });
+
+  grid.addEventListener('compositionend', (e) => {
+    const input = e.target;
+    if (!(input instanceof HTMLInputElement)) return;
+    input.dataset.composing = '0';
+    clampCell(input);
+  });
+
+  grid.addEventListener('input', (e) => {
+    const input = e.target;
+    if (!(input instanceof HTMLInputElement)) return;
+    if (e.isComposing || input.dataset.composing === '1') return;
+    clampCell(input);
+  });
+
+  /* ===== 答案提交验证 ===== */
+  const ANSWER_RAW = 'ASCENDING ORDER';
+
+  const normalizeAnswer = (s) =>
+    s.trim().toUpperCase().replace(/[\s\u3000]+/g, '');
+
+  const answerInput = document.getElementById('answerInput');
+  const answerFeedback = document.getElementById('answerFeedback');
+  const submitBtn = document.getElementById('submitAnswer');
+
+  function checkAnswer() {
+    const val = normalizeAnswer(answerInput.value);
+
+    if (!val) {
+      answerFeedback.textContent = '答案不能为空';
+      answerFeedback.className = 'answer-feedback err';
+      answerInput.focus();
+      return;
+    }
+
+    if (val === normalizeAnswer(ANSWER_RAW)) {
+      answerFeedback.textContent = '✓ correct！';
+      answerFeedback.className = 'answer-feedback ok';
+    } else {
+      answerFeedback.textContent = '✗ wrong';
+      answerFeedback.className = 'answer-feedback err';
+    }
+  }
+
+  submitBtn.addEventListener('click', checkAnswer);
+
+  answerInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      checkAnswer();
+    }
+  });
+</script>
+
+</body>
+</html>
